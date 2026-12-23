@@ -28,8 +28,12 @@ export function PushNotifications() {
     navigator.serviceWorker
       .register("/sw.js", { scope: "/" })
       .then((registration) => registration.pushManager.getSubscription())
-      .then((subscription) => {
+      .then(async (subscription) => {
         if (cancelled || !subscription) {
+          return;
+        }
+        const result = await savePushSubscriptionAction(subscription.toJSON());
+        if (cancelled || result.error) {
           return;
         }
         setSubscribed(true);

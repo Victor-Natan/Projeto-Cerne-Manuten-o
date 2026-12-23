@@ -128,7 +128,7 @@ async function sendToProfiles(profileIds: string[], message: PushMessage) {
           {
             vapidDetails,
             timeout: 8_000,
-            TTL: 60,
+            TTL: 3600,
             urgency: "high",
           },
         );
