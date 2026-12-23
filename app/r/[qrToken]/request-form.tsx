@@ -127,6 +127,7 @@ export function RequestForm({ action }: { action: FormAction }) {
             name="photo"
             type="file"
             accept="image/*"
+            capture="environment"
             required
             className="block w-full text-sm font-normal file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-2"
           />
