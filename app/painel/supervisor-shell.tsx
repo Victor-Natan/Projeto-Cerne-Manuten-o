@@ -40,6 +40,12 @@ export function SupervisorShell({
         <Link className="text-blue-700 underline" href="/painel/cadastros/funcionarios">
           Funcionários
         </Link>
+        <Link
+          className="text-blue-700 underline"
+          href="/painel/cadastros/limite-envios"
+        >
+          Limite de envios
+        </Link>
       </nav>
       {children}
     </main>

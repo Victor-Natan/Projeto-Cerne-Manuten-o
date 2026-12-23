@@ -18,7 +18,7 @@ Configuracao local:
 O script do supervisor inicial recusa qualquer URL cujo host nao seja `127.0.0.1`.
 Depois de cada `npm run supabase:reset`, crie novamente o supervisor. Para QR Codes
 acessados por outros dispositivos, ajuste `APP_BASE_URL` para o endereco de rede
-acessivel pelo celular; a pagina `/r/[qrToken]` sera implementada na fase 3.
+acessivel pelo celular.
 
 ## Fase 2
 
@@ -27,6 +27,21 @@ desativado; somente supervisores ativos podem gerenciar unidades, locais, QR
 Codes e contas de funcionarios. O supervisor pode redefinir senhas iniciais e
 desativar contas, mas nao pode alterar o proprio perfil nem desativar a propria
 conta.
+
+## Fase 3
+
+Os QR Codes ativos abrem `/r/[qrToken]`, onde o solicitante registra limpeza ou
+manutencao com descricao e foto. A foto e redimensionada para ate 1600 px,
+convertida em JPEG e enviada abaixo de 800 KB para o bucket privado
+`request-photos`. O acompanhamento em `/acompanhar/[trackingToken]` atualiza a
+cada 10 segundos e permite cancelar somente enquanto o chamado estiver pendente.
+
+O limite padrao e de 5 tentativas por local e IP anonimizado a cada 10 minutos.
+O supervisor pode ajusta-lo em **Painel > Limite de envios**. O IP e protegido
+por HMAC com `SUPABASE_SECRET_KEY` e nao e armazenado em texto. Em producao, o
+proxy reverso deve definir ou sobrescrever `x-real-ip` ou `x-forwarded-for` com
+o IP real do cliente; sem um endereco valido, o envio e recusado. Para ler QR
+Codes pelo celular, ajuste `APP_BASE_URL` para o endereco de rede do computador.
 
 Comandos uteis:
 
