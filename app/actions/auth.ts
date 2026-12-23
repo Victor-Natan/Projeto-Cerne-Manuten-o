@@ -70,8 +70,31 @@ export async function signInAction(
   redirect("/chamados");
 }
 
-export async function signOutAction() {
+export async function signOutAction(formData: FormData) {
   const supabase = await createClient();
+  const endpointValue = formData.get("pushEndpoint");
+  const endpoint = typeof endpointValue === "string" ? endpointValue.trim() : "";
+  if (endpoint) {
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError) {
+      console.error("Failed to load the user before removing a push subscription.", userError);
+    } else if (user) {
+      const { error: subscriptionError } = await supabase
+        .from("push_subscriptions")
+        .delete()
+        .eq("profile_id", user.id)
+        .eq("endpoint", endpoint);
+
+      if (subscriptionError) {
+        console.error("Failed to remove the device push subscription during sign out.", subscriptionError);
+      }
+    }
+  }
+
   const { error } = await supabase.auth.signOut();
 
   if (error) {

@@ -97,24 +97,6 @@ async function RequestDetail({
     throw new Error("Não foi possível carregar a unidade.");
   }
 
-  const bucket = admin.storage.from("request-photos");
-  const [{ data: requestPhoto, error: requestPhotoError }, resultPhotoResult] =
-    await Promise.all([
-      bucket.createSignedUrl(request.photo_path, 3600),
-      request.result_photo_path
-        ? bucket.createSignedUrl(request.result_photo_path, 3600)
-        : Promise.resolve({ data: null, error: null }),
-    ]);
-
-  if (requestPhotoError) {
-    console.error("Failed to create a signed URL for the request photo.", requestPhotoError);
-    throw new Error("Não foi possível carregar a foto do chamado.");
-  }
-  if (resultPhotoResult.error) {
-    console.error("Failed to create a signed URL for the result photo.", resultPhotoResult.error);
-    throw new Error("Não foi possível carregar a foto do resultado.");
-  }
-
   const assignedToCurrentUser = request.assigned_to === user.id;
   const acceptAction = acceptRequestAction.bind(null, request.id);
   const markOnSiteFormAction = markOnSiteAction.bind(null, request.id);
@@ -148,7 +130,7 @@ async function RequestDetail({
         <section>
           <h2 className="mb-3 font-semibold">Foto enviada</h2>
           <Image
-            src={requestPhoto.signedUrl}
+            src={`/api/requests/${request.id}/photos/request`}
             alt={`Foto do chamado em ${location.name}`}
             width={1200}
             height={900}
@@ -193,9 +175,9 @@ async function RequestDetail({
           <section className="space-y-4 border-t border-zinc-200 pt-5">
             <h2 className="font-semibold">Resultado</h2>
             <p className="whitespace-pre-wrap">{request.result_description}</p>
-            {resultPhotoResult.data ? (
+            {request.result_photo_path ? (
               <Image
-                src={resultPhotoResult.data.signedUrl}
+                src={`/api/requests/${request.id}/photos/result`}
                 alt={`Foto do resultado do chamado em ${location.name}`}
                 width={1200}
                 height={900}

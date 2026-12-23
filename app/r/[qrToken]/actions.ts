@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { fileTypeFromBuffer } from "file-type";
 import type { ActionState } from "@/lib/action-state";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyRequestCategory } from "@/lib/web-push";
 
 const maxPhotoBytes = 850 * 1024;
 const qrTokenPattern = /^[0-9a-f]{48}$/i;
@@ -177,6 +178,22 @@ export async function submitRequestAction(
     return {
       error: "Este local foi desativado antes do envio. Atualize a página e tente novamente.",
     };
+  }
+
+  try {
+    const { data: createdRequest, error: createdRequestError } = await admin
+      .from("requests")
+      .select("id")
+      .eq("tracking_token", trackingToken)
+      .maybeSingle();
+
+    if (createdRequestError) {
+      console.error("Failed to load the new request for push notification.", createdRequestError);
+    } else if (createdRequest) {
+      await notifyRequestCategory(createdRequest.id);
+    }
+  } catch (error) {
+    console.error("Failed to prepare push notification for the new request.", error);
   }
 
   redirect(`/acompanhar/${trackingToken}`);

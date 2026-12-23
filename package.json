@@ -11,7 +11,8 @@
     "supabase:stop": "supabase stop",
     "supabase:reset": "supabase db reset",
     "supabase:status": "supabase status",
-    "create:local-supervisor": "node --env-file=.env.local scripts/create-local-supervisor.mjs"
+    "create:local-supervisor": "node --env-file=.env.local scripts/create-local-supervisor.mjs",
+    "alerts:watch": "node --env-file=.env.local scripts/watch-request-alerts.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -21,7 +22,8 @@
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -29,6 +31,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "supabase": "^3.7.0",

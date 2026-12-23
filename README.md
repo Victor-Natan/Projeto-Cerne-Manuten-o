@@ -48,8 +48,37 @@ Codes pelo celular, ajuste `APP_BASE_URL` para o endereco de rede do computador.
 Funcionarios ativos entram em **Chamados**, onde a categoria permitida e
 filtrada pelo RLS. Podem aceitar um chamado, registrar chegada, finaliza-lo com
 descricao e foto, ou liberar um chamado aceito/em andamento de volta para a fila.
-As transicoes sao verificadas no servidor e no banco; fotos privadas sao exibidas
-por URL assinada.
+As transicoes sao verificadas no servidor e no banco; fotos privadas sao servidas
+por uma rota autenticada do Next.js.
+
+## Fase 5
+
+**Chamados** pode ser instalado como PWA e abrir diretamente na fila. O service
+worker atende notificacoes e cliques, mas nao armazena paginas nem dados
+autenticados em cache. Cada aparelho ativa as notificacoes separadamente; novos
+chamados e chamados liberados notificam apenas funcionarios ativos da categoria.
+O supervisor recebe um unico alerta por periodo pendente quando o tempo definido
+em `request_accept_alert_minutes` e ultrapassado. Inscricoes removidas no logout
+ou recusadas como expiradas pelo servico push sao eliminadas.
+
+Configure no `.env.local`:
+- `NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY` e `WEB_PUSH_PRIVATE_KEY`: gere uma vez com
+  `npx web-push generate-vapid-keys --json`; nao regenere depois de inscrever
+  aparelhos.
+- `WEB_PUSH_SUBJECT`: informe um `mailto:` de contato.
+- `CRON_SECRET`: crie um segredo aleatorio longo para proteger o endpoint de alertas.
+
+O endereco usado no celular deve ser HTTPS. Para testes locais, rode o Next e
+`npm run alerts:watch` em terminais separados; o segundo chama o verificador a
+cada minuto. Para testar no celular, use um tunel HTTPS como
+`cloudflared tunnel --url http://localhost:3000`, permita a origem
+`*.trycloudflare.com` no Next e acesse `/chamados` pelo endereco HTTPS. No iPhone,
+adicione o site a Tela de Inicio antes de ativar notificacoes. Use dados ficticios
+e encerre o tunel ao terminar.
+
+Para validar o alerta sem esperar, altere temporariamente
+`request_accept_alert_minutes` para `1` no Supabase Studio, crie um chamado e
+deixe-o pendente por um minuto. O supervisor tambem precisa ativar notificacoes.
 
 Comandos uteis:
 

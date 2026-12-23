@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { signOutAction } from "@/app/actions/auth";
+import { SignOutForm } from "@/app/components/sign-out-form";
 
 export function SupervisorShell({
   name,
@@ -18,14 +18,7 @@ export function SupervisorShell({
           </Link>
           <p className="mt-1 text-sm text-zinc-600">Olá, {name}</p>
         </div>
-        <form action={signOutAction}>
-          <button
-            type="submit"
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm hover:bg-zinc-50"
-          >
-            Sair
-          </button>
-        </form>
+        <SignOutForm />
       </header>
       <nav
         aria-label="Cadastros"

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { signOutAction } from "@/app/actions/auth";
+import { SignOutForm } from "@/app/components/sign-out-form";
+import { PushNotifications } from "@/app/chamados/push-notifications";
 import { RefreshRequests } from "@/app/chamados/refresh-requests";
 import { requireStaff } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -117,6 +118,9 @@ async function RequestsContent() {
           <p className="mt-1 text-sm text-zinc-600">
             Olá, {profile.name} · atualização automática a cada 10 segundos
           </p>
+          <div className="mt-3">
+            <PushNotifications />
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <Link
@@ -125,14 +129,7 @@ async function RequestsContent() {
           >
             {profile.role === "supervisor" ? "Painel" : "Início"}
           </Link>
-          <form action={signOutAction}>
-            <button
-              type="submit"
-              className="rounded-md border border-zinc-300 px-3 py-2 text-sm hover:bg-zinc-50"
-            >
-              Sair
-            </button>
-          </form>
+          <SignOutForm />
         </div>
       </header>
 

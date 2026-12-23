@@ -6,6 +6,7 @@ import { fileTypeFromBuffer } from "file-type";
 import type { ActionState } from "@/lib/action-state";
 import { requireStaff } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyRequestCategory } from "@/lib/web-push";
 
 const requestIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -105,6 +106,7 @@ export async function releaseRequestAction(
     return { error: transitionErrorMessage() };
   }
 
+  await notifyRequestCategory(requestId);
   revalidateRequestPages(requestId);
   return { success: "Chamado liberado e devolvido à fila de pendentes." };
 }
