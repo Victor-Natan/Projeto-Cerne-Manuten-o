@@ -4,7 +4,7 @@ import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export async function requireSupervisor() {
+export async function requireStaff() {
   await io();
 
   const supabase = await createClient();
@@ -35,9 +35,22 @@ export async function requireSupervisor() {
     redirect("/login?erro=inactive");
   }
 
-  if (profile.role !== "supervisor") {
+  if (
+    profile.role !== "cleaning" &&
+    profile.role !== "maintenance" &&
+    profile.role !== "supervisor"
+  ) {
     redirect("/login?erro=supervisor");
   }
 
   return { supabase, user, profile };
+}
+
+export async function requireSupervisor() {
+  const staff = await requireStaff();
+  if (staff.profile.role !== "supervisor") {
+    redirect("/login?erro=supervisor");
+  }
+
+  return staff;
 }

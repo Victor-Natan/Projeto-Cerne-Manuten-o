@@ -43,6 +43,14 @@ proxy reverso deve definir ou sobrescrever `x-real-ip` ou `x-forwarded-for` com
 o IP real do cliente; sem um endereco valido, o envio e recusado. Para ler QR
 Codes pelo celular, ajuste `APP_BASE_URL` para o endereco de rede do computador.
 
+## Fase 4
+
+Funcionarios ativos entram em **Chamados**, onde a categoria permitida e
+filtrada pelo RLS. Podem aceitar um chamado, registrar chegada, finaliza-lo com
+descricao e foto, ou liberar um chamado aceito/em andamento de volta para a fila.
+As transicoes sao verificadas no servidor e no banco; fotos privadas sao exibidas
+por URL assinada.
+
 Comandos uteis:
 
 ```powershell

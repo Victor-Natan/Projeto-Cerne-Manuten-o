@@ -67,10 +67,7 @@ export async function signInAction(
     redirect("/painel");
   }
 
-  return {
-    success:
-      "Login validado. As telas de chamados para funcionários estarão disponíveis na fase 4.",
-  };
+  redirect("/chamados");
 }
 
 export async function signOutAction() {

@@ -31,6 +31,9 @@ export function SupervisorShell({
         aria-label="Cadastros"
         className="mb-8 flex flex-wrap gap-3 text-sm print:hidden"
       >
+        <Link className="text-blue-700 underline" href="/chamados">
+          Chamados
+        </Link>
         <Link className="text-blue-700 underline" href="/painel/cadastros/unidades">
           Unidades
         </Link>
