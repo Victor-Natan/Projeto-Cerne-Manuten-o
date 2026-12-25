@@ -71,7 +71,7 @@ async function PublicRequest({
             Informe o que precisa de atenção e anexe uma foto.
           </p>
         </div>
-        <RequestForm action={action} />
+        <RequestForm action={action} qrToken={qrToken} />
       </section>
     </main>
   );

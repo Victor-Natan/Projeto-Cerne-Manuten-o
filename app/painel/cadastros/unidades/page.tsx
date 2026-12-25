@@ -25,7 +25,7 @@ async function UnitsContent() {
   }
 
   return (
-    <SupervisorShell name={profile.name}>
+    <SupervisorShell name={profile.name} active="units">
       <section className="space-y-8">
         <div>
           <h1 className="text-2xl font-semibold">Unidades</h1>
@@ -71,6 +71,7 @@ async function UnitsContent() {
                 <label className="block space-y-1 text-sm font-medium">
                   <span>Status</span>
                   <select
+                    key={`${unit.id}:${unit.active}`}
                     name="active"
                     defaultValue={String(unit.active)}
                     className="w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"

@@ -2,48 +2,76 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { SignOutForm } from "@/app/components/sign-out-form";
 
+const navigation = [
+  { id: "dashboard", label: "Chamados", href: "/painel" },
+  { id: "units", label: "Unidades", href: "/painel/cadastros/unidades" },
+  { id: "locations", label: "Locais e QR Codes", href: "/painel/cadastros/locais" },
+  { id: "employees", label: "Funcionários", href: "/painel/cadastros/funcionarios" },
+  { id: "limits", label: "Limite de envios", href: "/painel/cadastros/limite-envios" },
+] as const;
+
+type NavigationId = (typeof navigation)[number]["id"];
+
 export function SupervisorShell({
   name,
   children,
+  active = "dashboard",
 }: {
   name: string;
   children: ReactNode;
+  active?: NavigationId;
 }) {
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-8">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-5 print:hidden">
-        <div>
-          <Link href="/painel" className="text-xl font-semibold">
-            Painel do supervisor
-          </Link>
-          <p className="mt-1 text-sm text-zinc-600">Olá, {name}</p>
-        </div>
-        <SignOutForm />
-      </header>
-      <nav
-        aria-label="Cadastros"
-        className="mb-8 flex flex-wrap gap-3 text-sm print:hidden"
-      >
-        <Link className="text-blue-700 underline" href="/chamados">
+    <div className="supervisor-layout">
+      <aside className="supervisor-sidebar print:hidden">
+        <Link href="/painel" className="supervisor-brand">
           Chamados
         </Link>
-        <Link className="text-blue-700 underline" href="/painel/cadastros/unidades">
-          Unidades
-        </Link>
-        <Link className="text-blue-700 underline" href="/painel/cadastros/locais">
-          Locais e QR Codes
-        </Link>
-        <Link className="text-blue-700 underline" href="/painel/cadastros/funcionarios">
-          Funcionários
-        </Link>
-        <Link
-          className="text-blue-700 underline"
-          href="/painel/cadastros/limite-envios"
-        >
-          Limite de envios
-        </Link>
-      </nav>
-      {children}
-    </main>
+        <nav aria-label="Navegação do painel" className="supervisor-navigation">
+          {navigation.map((item) => (
+            <Link
+              key={item.id}
+              href={item.href}
+              aria-current={active === item.id ? "page" : undefined}
+              className={active === item.id ? "is-active" : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="supervisor-sidebar-user">
+          <span>{name}</span>
+          <SignOutForm />
+        </div>
+      </aside>
+
+      <main className="supervisor-main">
+        <header className="supervisor-topbar print:hidden">
+          <details className="supervisor-mobile-menu">
+            <summary>Menu do painel</summary>
+            <nav aria-label="Navegação do painel">
+              {navigation.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  aria-current={active === item.id ? "page" : undefined}
+                  className={active === item.id ? "is-active" : undefined}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </details>
+          <p>
+            <span>Painel do supervisor</span>
+            <small>Olá, {name}</small>
+          </p>
+          <div className="supervisor-mobile-signout">
+            <SignOutForm />
+          </div>
+        </header>
+        <div className="supervisor-content">{children}</div>
+      </main>
+    </div>
   );
 }

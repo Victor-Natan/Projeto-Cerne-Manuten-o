@@ -3,7 +3,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { fileTypeFromBuffer } from "file-type";
 import type { ActionState } from "@/lib/action-state";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -11,8 +10,6 @@ import { notifyRequestCategory } from "@/lib/web-push";
 
 const maxPhotoBytes = 850 * 1024;
 const qrTokenPattern = /^[0-9a-f]{48}$/i;
-const categories = ["cleaning", "maintenance"] as const;
-
 function readText(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
@@ -118,13 +115,14 @@ export async function submitRequestAction(
     return { error: "Este local não está disponível para novas solicitações." };
   }
 
-  const category = readText(formData, "category");
+  const categoryValue = readText(formData, "category");
   const description = readText(formData, "description");
   const photo = formData.get("photo");
 
-  if (!categories.some((allowedCategory) => allowedCategory === category)) {
+  if (categoryValue !== "cleaning" && categoryValue !== "maintenance") {
     return { error: "Selecione uma categoria válida." };
   }
+  const category = categoryValue;
   if (!description || description.length > 2000) {
     return { error: "Descreva a solicitação em até 2000 caracteres." };
   }
@@ -196,5 +194,9 @@ export async function submitRequestAction(
     console.error("Failed to prepare push notification for the new request.", error);
   }
 
-  redirect(`/acompanhar/${trackingToken}`);
+  return {
+    success: "Solicitação enviada.",
+    trackingToken,
+    requestCategory: category,
+  };
 }

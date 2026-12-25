@@ -74,19 +74,20 @@ async function PrintLocationQr({
   });
 
   return (
-    <SupervisorShell name={profile.name}>
-      <section className="mx-auto max-w-xl rounded-lg border border-zinc-200 p-8 text-center print:border-0">
-        <h1 className="text-2xl font-semibold">{unit.name}</h1>
-        <p className="mt-1 text-lg">{location.name}</p>
+    <SupervisorShell name={profile.name} active="locations">
+      <section className="qr-poster mx-auto max-w-xl rounded-lg border border-zinc-200 bg-white p-8 text-center print:border-0">
+        <h1 className="qr-poster-title">Precisa de limpeza ou manutenção?</h1>
         <Image
           src={qrDataUrl}
           alt={`QR Code para ${location.name}, ${unit.name}`}
           width={360}
           height={360}
           unoptimized
-          className="mx-auto my-6 h-auto w-full max-w-[360px]"
+          className="qr-poster-code mx-auto my-6 h-auto w-full max-w-[360px]"
         />
-        <p className="mb-6 break-all text-sm text-zinc-600">{requestUrl.toString()}</p>
+        <p className="qr-poster-instruction">Aponte a câmera do celular</p>
+        <p className="qr-poster-location">{unit.name} · {location.name}</p>
+        <p className="qr-poster-url print:hidden">{requestUrl.toString()}</p>
         <PrintButton />
       </section>
     </SupervisorShell>

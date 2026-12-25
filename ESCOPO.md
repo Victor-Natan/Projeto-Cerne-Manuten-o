@@ -35,11 +35,14 @@ Substituir o grupo de WhatsApp usado para pedir limpeza e manutenção por solic
 7. O solicitante pode cancelar enquanto o status for `pending`.
 8. O supervisor pode aceitar chamados para si.
 9. Chamado sem aceite por 15 minutos (valor configurável) alerta o supervisor.
+10. Ao concluir, o solicitante pode enviar um único feedback: nota de 0 a 5, em incrementos de 0,1, e motivo obrigatório de até 1000 caracteres. Feedback não pode ser editado.
+11. O solicitante pode consultar a descrição e a foto do resultado, e voltar aos links de chamados enviados pelo mesmo QR Code no aparelho usado para abrir o formulário.
+12. O feedback só é visível ao solicitante pelo token de acompanhamento e ao supervisor; funcionários sem perfil de supervisor não o consultam.
 
 ## Telas
 **Público**
-- `/r/[qrToken]`: formulário.
-- `/acompanhar/[trackingToken]`: status atualizado a cada 10 segundos e botão de cancelar.
+- `/r/[qrToken]`: formulário e links dos chamados enviados anteriormente pelo mesmo QR Code, guardados localmente no aparelho.
+- `/acompanhar/[trackingToken]`: status atualizado a cada 10 segundos, botão de cancelar e, após a conclusão, descrição e foto do serviço. Permite enviar feedback uma única vez; após o envio, mostra a avaliação registrada.
 
 **Equipe**
 - `/login`
@@ -47,15 +50,17 @@ Substituir o grupo de WhatsApp usado para pedir limpeza e manutenção por solic
 - `/chamados/[id]`: aceitar, marcar "no local", finalizar.
 
 **Supervisor**
-- `/painel`: todos os chamados, com filtros por unidade, categoria, status e período.
+- `/painel`: todos os chamados, com filtros por unidade, categoria, status e período no fuso `America/Sao_Paulo`, paginação e média das avaliações dos chamados filtrados (sem contar os não avaliados).
+- `/painel/chamados/[id]`: descrição e foto da abertura e do resultado, responsável, horários e feedback.
 - `/painel/cadastros`: unidades, locais (com geração e impressão de QR Code) e funcionários.
-- Exportação dos concluídos em Excel e PDF, respeitando os filtros.
+- Exportação dos chamados em Excel e PDF, incluindo todos os status e respeitando os filtros ativos, com descrições, avaliação e miniaturas das fotos disponíveis. Textos informados por usuários não podem ser interpretados como fórmulas no Excel.
 
 ## Modelo de dados
 - `units`: id, name, active
 - `locations`: id, unit_id, name, qr_token (único), active
 - `profiles`: id (auth.users), name, role (`cleaning`, `maintenance`, `supervisor`), active
 - `requests`: id, location_id, category, description, photo_path, status, tracking_token (único), assigned_to, result_description, result_photo_path, created_at, accepted_at, on_site_at, completed_at, cancelled_at
+- `request_feedback`: request_id (único por chamado), rating (0 a 5, no máximo uma casa decimal), reason (obrigatório, até 1000 caracteres), created_at
 - `push_subscriptions`: id, profile_id, endpoint, keys
 - `settings`: key, value
 
@@ -63,7 +68,7 @@ Substituir o grupo de WhatsApp usado para pedir limpeza e manutenção por solic
 - RLS ativa em todas as tabelas.
 - O público não acessa as tabelas diretamente: criação, consulta e cancelamento passam por rotas no servidor que validam o token.
 - Tokens aleatórios e não sequenciais.
-- Bucket de fotos privado, com URLs assinadas.
+- Bucket de fotos privado. Rotas do servidor validam o acesso do funcionário ou o token de acompanhamento antes de servir as fotos.
 - Aceitar apenas imagens, comprimir no navegador e limitar o tamanho no servidor.
 - Limitar a frequência de envios do formulário público.
 
@@ -73,7 +78,7 @@ Substituir o grupo de WhatsApp usado para pedir limpeza e manutenção por solic
 3. Formulário público e acompanhamento.
 4. Login, lista de chamados, aceite e finalização.
 5. PWA, notificações e alerta de atraso.
-6. Painel, filtros e exportações.
+6. Resultado do serviço no acompanhamento, histórico local dos links por QR Code, feedback único e imutável, painel e exportações Excel/PDF com fotos.
 7. Testes, revisão de segurança e publicação.
 
 ## Fora da versão 1

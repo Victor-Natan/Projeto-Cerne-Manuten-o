@@ -62,7 +62,7 @@ async function EmployeesContent() {
   );
 
   return (
-    <SupervisorShell name={profile.name}>
+    <SupervisorShell name={profile.name} active="employees">
       <section className="space-y-8">
         <div>
           <h1 className="text-2xl font-semibold">Funcionários</h1>

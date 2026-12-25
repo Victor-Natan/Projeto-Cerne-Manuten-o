@@ -24,12 +24,28 @@ type RequestRow = {
   description: string;
   status: string;
   assigned_to: string | null;
+  created_at: string;
 };
 
 type LocationLabel = {
   name: string;
   unit_id: string;
 };
+
+function formatElapsed(value: string) {
+  const minutes = Math.max(
+    0,
+    Math.floor((Date.now() - new Date(value).getTime()) / 60_000),
+  );
+  if (minutes < 60) {
+    return `há ${minutes} min`;
+  }
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return `há ${hours} h`;
+  }
+  return `há ${Math.floor(hours / 24)} dias`;
+}
 
 export default function RequestsPage() {
   return (
@@ -47,12 +63,12 @@ async function RequestsContent() {
   ] = await Promise.all([
     supabase
       .from("requests")
-      .select("id, location_id, category, description, status, assigned_to")
+      .select("id, location_id, category, description, status, assigned_to, created_at")
       .eq("status", "pending")
       .order("created_at", { ascending: true }),
     supabase
       .from("requests")
-      .select("id, location_id, category, description, status, assigned_to")
+      .select("id, location_id, category, description, status, assigned_to, created_at")
       .eq("assigned_to", user.id)
       .in("status", ["accepted", "on_site"])
       .order("created_at", { ascending: false }),
@@ -110,10 +126,11 @@ async function RequestsContent() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 py-8">
+    <main className="staff-page mx-auto w-full max-w-5xl px-5 py-8">
       <RefreshRequests />
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-5">
+      <header className="staff-header mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-5">
         <div>
+          <p className="staff-eyebrow">Equipe de operação</p>
           <h1 className="text-2xl font-semibold">Chamados</h1>
           <p className="mt-1 text-sm text-zinc-600">
             Olá, {profile.name} · atualização automática a cada 10 segundos
@@ -168,7 +185,9 @@ function RequestSection({
 }) {
   return (
     <section>
-      <h2 className="mb-4 text-xl font-semibold">{title}</h2>
+      <h2 className="staff-section-title mb-4 text-xl font-semibold">
+        {title} <span>({requests.length})</span>
+      </h2>
       {requests.length === 0 ? (
         <p className="rounded-lg border border-dashed border-zinc-300 p-6 text-zinc-600">
           {emptyText}
@@ -181,21 +200,30 @@ function RequestSection({
               <li key={request.id}>
                 <Link
                   href={`/chamados/${request.id}`}
-                  className="block h-full rounded-xl border border-zinc-200 bg-white p-6 shadow-sm transition hover:border-blue-400 hover:shadow-md"
+                  className="staff-request-card block h-full rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:border-blue-400 hover:shadow-md sm:p-6"
                 >
-                  <p className="text-sm font-medium text-blue-700">
-                    {unitsById.get(location?.unit_id ?? "") ?? "Unidade"} ·{" "}
+                  <div className="staff-card-topline">
+                    <span className={`status-badge status-${request.status}`}>
+                      {statusLabels[request.status] ?? request.status}
+                    </span>
+                    <time dateTime={request.created_at}>
+                      {formatElapsed(request.created_at)}
+                    </time>
+                  </div>
+                  <h3 className="mt-4 text-xl font-semibold">
                     {location?.name ?? "Local"}
-                  </p>
-                  <h3 className="mt-2 text-lg font-semibold">
-                    {categoryLabels[request.category] ?? "Solicitação"}
                   </h3>
+                  <p className="mt-1 text-sm font-medium text-zinc-600">
+                    {unitsById.get(location?.unit_id ?? "") ?? "Unidade"} ·{" "}
+                    {categoryLabels[request.category] ?? "Solicitação"}
+                  </p>
                   <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-zinc-700">
                     {request.description}
                   </p>
-                  <p className="mt-4 text-sm font-medium text-zinc-500">
-                    {statusLabels[request.status] ?? request.status}
-                  </p>
+                  <span className="staff-card-action">
+                    {request.status === "pending" ? "Aceitar chamado" : "Ver e finalizar"}
+                    <span aria-hidden="true">→</span>
+                  </span>
                 </Link>
               </li>
             );

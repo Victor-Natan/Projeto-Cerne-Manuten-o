@@ -39,7 +39,7 @@ async function LocationsContent() {
   const activeUnits = units.filter((unit) => unit.active);
 
   return (
-    <SupervisorShell name={profile.name}>
+    <SupervisorShell name={profile.name} active="locations">
       <section className="space-y-8">
         <div>
           <h1 className="text-2xl font-semibold">Locais e QR Codes</h1>

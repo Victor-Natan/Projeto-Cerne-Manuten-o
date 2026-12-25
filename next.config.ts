@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.15.137", "*.trycloudflare.com"],
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["exceljs", "pdfmake"],
   turbopack: {
     root: process.cwd(),
     rules: {

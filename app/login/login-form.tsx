@@ -1,7 +1,6 @@
 "use client";
 
 import { signInAction } from "@/app/actions/auth";
-import { SignOutForm } from "@/app/components/sign-out-form";
 import { ActionForm } from "@/app/login/action-form";
 
 export function LoginForm({ message }: { message?: string }) {
@@ -34,7 +33,6 @@ export function LoginForm({ message }: { message?: string }) {
           />
         </label>
       </ActionForm>
-      <SignOutForm buttonClassName="w-full rounded-md border border-zinc-300 px-4 py-2 text-sm hover:bg-zinc-50" />
     </div>
   );
 }

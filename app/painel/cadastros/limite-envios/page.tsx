@@ -46,7 +46,7 @@ async function RequestRateLimitContent() {
   }
 
   return (
-    <SupervisorShell name={profile.name}>
+    <SupervisorShell name={profile.name} active="limits">
       <section className="max-w-2xl space-y-6">
         <div>
           <h1 className="text-2xl font-semibold">Limite de envios</h1>
