@@ -4,6 +4,7 @@ import { SignOutForm } from "@/app/components/sign-out-form";
 
 const navigation = [
   { id: "dashboard", label: "Chamados", href: "/painel" },
+  { id: "team", label: "Fila da equipe", href: "/chamados" },
   { id: "units", label: "Unidades", href: "/painel/cadastros/unidades" },
   { id: "locations", label: "Locais e QR Codes", href: "/painel/cadastros/locais" },
   { id: "employees", label: "Funcionários", href: "/painel/cadastros/funcionarios" },

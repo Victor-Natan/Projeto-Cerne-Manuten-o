@@ -55,6 +55,13 @@ Substituir o grupo de WhatsApp usado para pedir limpeza e manutenção por solic
 - `/painel/cadastros`: unidades, locais (com geração e impressão de QR Code) e funcionários.
 - Exportação dos chamados em Excel e PDF, incluindo todos os status e respeitando os filtros ativos, com descrições, avaliação e miniaturas das fotos disponíveis. Textos informados por usuários não podem ser interpretados como fórmulas no Excel.
 
+## Diretrizes visuais
+- Aplicar a identidade visual em todas as telas: azul `#1D4ED8`, fundo `#F1F5F9`, cartões claros arredondados e contraste adequado nos dois temas.
+- Manter a alternância entre tema claro e escuro, com preferência salva no aparelho.
+- No painel, usar navegação lateral em telas grandes e menu recolhível no celular; adaptar filtros, indicadores e chamados para telas estreitas.
+- Na equipe, destacar cada status com uma etiqueta colorida e manter ações fáceis de tocar, com alvos de pelo menos 44 px.
+- A impressão do QR Code deve mostrar somente título, código, instrução, unidade e local, sem navegação ou URL extensa.
+
 ## Modelo de dados
 - `units`: id, name, active
 - `locations`: id, unit_id, name, qr_token (único), active
